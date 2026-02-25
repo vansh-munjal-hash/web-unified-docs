@@ -84,3 +84,12 @@ While Stacks provide exciting capabilities, there are some limitations to be awa
 - Stacks can link to up to 20 other upstream Stacks. [Learn more about passing data between Stacks](/terraform/language/stacks/deploy/pass-data).
 - Stacks can expose values to up to 25 downstream Stacks. [Learn more about passing data between Stacks](/terraform/language/stacks/deploy/pass-data).
 - Stacks are not available for users on legacy HCP Terraform team plans. Learn more about [migrating to a current HCP Terraform plan](/terraform/cloud-docs/overview/migrate-teams-standard).
+
+### Configuration file limitations
+
+Stack configuration files (`.tfstack.hcl` and `.tfdeploy.hcl`) have some restrictions:
+
+- The `file()` function is not available in Stack configurations. Use heredoc strings, variable sets, or structured variables instead.
+- `path.root` is not defined in Stack context. For file paths, use `path.module` within your component modules.
+
+See the "Configuration Limitations" section in the [Create a Stack](/terraform/cloud-docs/stacks/create#configuration-limitations) guide for recommended workarounds.

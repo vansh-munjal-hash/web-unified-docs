@@ -118,6 +118,48 @@ Stacks live alongside workspaces in an HCP Terraform project. To create a new St
 
     Note that though you can create a Stack from the Terraform CLI, you cannot deploy a Stack locally. You can only deploy a Stack remotely in HCP Terraform, or by running your a Stack on a custom HCP Terraform agent. To learn more, refer to [Stack deployment runs](/terraform/cloud-docs/stacks/runs).
 
+## Configuration Limitations
+
+Stack configuration files (`.tfstack.hcl` and `.tfdeploy.hcl`) have some limitations compared to standard Terraform configurations:
+
+- **`file()` function is not available**: You cannot read external files using `file()` in Stack configurations
+- **`path.root` is ambiguous**: Unlike modules, Stacks don't have a single "root" directory concept
+
+### Workarounds
+
+For configuration that would normally use `file()`:
+
+1. **Use heredoc strings directly in HCL:**
+   ```hcl
+   deployment "prod" {
+     inputs = {
+       user_data = <<-EOT
+         #!/bin/bash
+         echo "Configuration inline"
+       EOT
+     }
+   }
+   ```
+
+2. **Use HCP Terraform Variable Sets:**
+   - Store large configurations as Terraform variables
+   - Reference them in your deployments
+   - Manage centrally across multiple Stacks
+
+3. **Use structured variables instead of files:**
+   ```hcl
+   deployment "prod" {
+     inputs = {
+       config_map = {
+         setting1 = "value1"
+         setting2 = "value2"
+       }
+     }
+   }
+   ```
+
+For scenarios requiring external file content, consider moving that logic into your component modules where `file()` and `path.module` work as expected.
+
 ## Next steps
 
 After creating your Stack, you can continue to iterate on your configuration and [review configuration versions](/terraform/cloud-docs/stacks/deploy/configuration-versions) or learn how to [review your Stack’s deployment runs](/terraform/cloud-docs/stacks/deploy/runs).
